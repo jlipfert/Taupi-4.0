@@ -27,9 +27,11 @@ var virtcomp_innen = 200;                    // Nummer der virtuellen Komponente
 var virtcomp_aussen = 201;                   // Nummer der virtuellen Komponente für den Aussen-Sensor zur Anzeige des Taupunkts im Dashboard
 var virtcomp_luefterstatus = 200;            // Nummer der virtuellen Komponente für die Anzeige des Lüfterstatus im Dashboard
 //========== Schalt-Konfiguration ==========
-var taupunktschwelle   = 5;                  // [°C] Lüfter einschalten wenn TPinnen > (TPaussen + taupunktschwelle)...
-var hysterese          = 3;                  // [°C] Abschaltung Lüfter wenn TPinnen > (TPaussen + taupunktschwelle - hysterese)...
-var mindesttemperatur  = 15;                 // [°C] ...und Tinnen > mindesttemperatur...
+var taupunktschwelle   = 3;                  // [°C] Lüfter einschalten wenn TPinnen > (TPaussen + taupunktschwelle)...
+var taupunkthysterese          = 1;          // [°C] Abschaltung Lüfter wenn TPinnen > (TPaussen + taupunktschwelle - taupunkthysterese)...
+var mindesttemperatur  = 17.1;               // [°C] ...und Tinnen > mindesttemperatur...
+var mindesttemperaturhysterese  = 0.2;       // [°C] ...und Tinnen > mindesttemperatur-mindesttemperaturhysterese...
+var zwangslueftungsstunde = 14               // Zwangslüftung zwischen 14:00 und 14:59 Uhr, auch wenn Mindesttemperatur unterschritten ist.
 var hoechsttemperatur  = 20;                 // [°C] ...und Taussen < hoechsttemperatur...
 var mindesthumi        = 45;                 // [%]  ...und RHinnen > mindesthumi
 var schaltzeit         = 180;                // [s]  Schaltbedingung prüfen alle X Sekunden
@@ -100,11 +102,10 @@ if (battery_innen < battery_warngrenze ||
 
 // Schaltlogik (immer schalten, der Shelly schaltet nur, wenn er schalten muss).
   
-if ( temperatur_innen > mindesttemperatur &&
-     temperatur_aussen < hoechsttemperatur &&
-     humidity_innen > mindesthumi &&
-     ((luefterstatus == false && taupunkt_innen > taupunkt_aussen + taupunktschwelle) ||
-      (luefterstatus == true && taupunkt_innen > taupunkt_aussen + taupunktschwelle - hysterese)))
+if (temperatur_aussen < hoechsttemperatur &&
+    humidity_innen > mindesthumi &&
+    ((luefterstatus == false && taupunkt_innen > taupunkt_aussen + taupunktschwelle && (temperatur_innen > mindesttemperatur || new Date().getHours() === zwangslueftungsstunde)) ||
+     (luefterstatus == true && taupunkt_innen > taupunkt_aussen + taupunktschwelle - taupunkthysterese && temperatur_innen > mindesttemperatur - mindesttemperaturhysterese)))
   {
     print("Lüfter einschalten");
     Shelly.call("Switch.Set", { id: 0, on: true });
