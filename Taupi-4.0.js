@@ -105,7 +105,7 @@ if (battery_innen < battery_warngrenze ||
 if (temperatur_aussen < hoechsttemperatur &&
     humidity_innen > mindesthumi &&
     ((luefterstatus == false && taupunkt_innen > taupunkt_aussen + taupunktschwelle && (temperatur_innen > mindesttemperatur || new Date().getHours() === zwangslueftungsstunde)) ||
-     (luefterstatus == true && taupunkt_innen > taupunkt_aussen + taupunktschwelle - taupunkthysterese && temperatur_innen > mindesttemperatur - mindesttemperaturhysterese)))
+     (luefterstatus == true && taupunkt_innen > taupunkt_aussen + taupunktschwelle - taupunkthysterese && (temperatur_innen > mindesttemperatur - mindesttemperaturhysterese || new Date().getHours() === zwangslueftungsstunde))))
   {
     print("Lüfter einschalten");
     Shelly.call("Switch.Set", { id: 0, on: true });
